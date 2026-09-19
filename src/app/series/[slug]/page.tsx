@@ -23,6 +23,15 @@ export default async function SeriesLandingPage({ params }: { params: { slug: st
   if (!series) notFound();
 
   const articles = getArticlesBySeries(series.title);
+  const visibleArticles = articles.filter((article) => {
+    const normalizedTitle = article.title.trim().toLowerCase();
+    const normalizedSlug = article.slug.trim().toLowerCase();
+    return !(
+      normalizedTitle.includes('lời tựa') ||
+      normalizedTitle.includes('loi tua') ||
+      normalizedSlug === 'minhthonggiam-gioithieu'
+    );
+  });
   const config = getSiteConfig();
   const session = await auth();
   const isAdmin = session?.user?.role === 'admin';
@@ -108,9 +117,9 @@ export default async function SeriesLandingPage({ params }: { params: { slug: st
 
       {/* Book-cover grid */}
       <section style={{ marginTop: 'var(--space-8)' }}>
-        <p className="section-label">Các phần ({articles.length})</p>
+        <p className="section-label">Các phần ({visibleArticles.length})</p>
         <div className="series-book-grid">
-          {articles.map((article, index) => (
+          {visibleArticles.map((article, index) => (
             <div key={article.slug} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <Link href={`/articles/${article.slug}`} className="book-cover-card">
                 {article.coverImage ? (
@@ -123,75 +132,75 @@ export default async function SeriesLandingPage({ params }: { params: { slug: st
                 <span className="book-cover-title">{article.title}</span>
                 <span className="book-cover-meta">{article.readingTime} phút đọc</span>
               </Link>
-              <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', marginTop: '4px', flexWrap: 'wrap', alignItems: 'center' }}>
-                {article.pages && article.pages.length > 0 && (
-                  <Link 
-                    href={`/read/${article.slug}`}
-                    className="btn-primary"
-                    style={{ 
-                      padding: '4px 8px', 
-                      fontSize: '0.7rem',
-                      borderRadius: '4px',
-                      textDecoration: 'none',
-                    }}
-                  >
-                    📖 Đọc
-                  </Link>
-                )}
-                {isAdmin ? (
-                  <>
+                <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', marginTop: '4px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  {article.pages && article.pages.length > 0 && (
                     <Link 
-                      href={`/admin/articles/${article.slug}/edit`}
-                      className="edit-article-btn"
+                      href={`/read/${article.slug}`}
+                      className="btn-primary"
                       style={{ 
                         padding: '4px 8px', 
                         fontSize: '0.7rem',
                         borderRadius: '4px',
                         textDecoration: 'none',
                       }}
-                      title="Sửa bài viết"
                     >
-                      ✏️ Sửa
+                      📖 Đọc
                     </Link>
-                    <DeleteArticleButton 
-                      slug={article.slug} 
-                      style={{
-                        padding: '4px 8px',
-                        fontSize: '0.7rem',
-                        borderRadius: '4px',
-                      }}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <button 
-                      className="edit-article-btn disabled"
-                      disabled
-                      style={{ 
-                        padding: '4px 8px', 
-                        fontSize: '0.7rem',
-                        borderRadius: '4px',
-                      }}
-                      title="Bạn cần đăng nhập với quyền Admin để sửa bài viết"
-                    >
-                      ✏️ Sửa
-                    </button>
-                    <button 
-                      className="delete-article-btn disabled"
-                      disabled
-                      style={{ 
-                        padding: '4px 8px', 
-                        fontSize: '0.7rem',
-                        borderRadius: '4px',
-                      }}
-                      title="Bạn cần đăng nhập với quyền Admin để xóa bài viết"
-                    >
-                      🗑️ Xóa
-                    </button>
-                  </>
-                )}
+                  )}
+                  {isAdmin ? (
+                    <>
+                      <Link 
+                        href={`/admin/articles/${article.slug}/edit`}
+                        className="edit-article-btn"
+                        style={{ 
+                          padding: '4px 8px', 
+                          fontSize: '0.7rem',
+                          borderRadius: '4px',
+                          textDecoration: 'none',
+                        }}
+                        title="Sửa bài viết"
+                      >
+                        ✏️ Sửa
+                      </Link>
+                      <DeleteArticleButton 
+                        slug={article.slug} 
+                        style={{
+                          padding: '4px 8px',
+                          fontSize: '0.7rem',
+                          borderRadius: '4px',
+                        }}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <button 
+                        className="edit-article-btn disabled"
+                        disabled
+                        style={{ 
+                          padding: '4px 8px', 
+                          fontSize: '0.7rem',
+                          borderRadius: '4px',
+                        }}
+                        title="Bạn cần đăng nhập với quyền Admin để sửa bài viết"
+                      >
+                        ✏️ Sửa
+                      </button>
+                      <button 
+                        className="delete-article-btn disabled"
+                        disabled
+                        style={{ 
+                          padding: '4px 8px', 
+                          fontSize: '0.7rem',
+                          borderRadius: '4px',
+                        }}
+                        title="Bạn cần đăng nhập với quyền Admin để xóa bài viết"
+                      >
+                        🗑️ Xóa
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
-            </div>
           ))}
         </div>
       </section>
