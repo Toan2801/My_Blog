@@ -1,0 +1,12 @@
+{
+  "name": "history-blog-pages",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "markdown-it": "15.2.1",
+    "sanitize-html": "2.19.0"
+  }
+}
