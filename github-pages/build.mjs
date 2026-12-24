@@ -65,17 +65,22 @@ function imageUrl(value = '') {
     return url(name);
   }
 
-  if (!/^\/(images|uploads)\//.test(value)) return '';
+  if (!/^\/(audio|images|uploads)\//.test(value)) return '';
   const path = new URL(value, 'https://example.invalid').pathname;
-  const file = resolve(publicDir, `.${decodeURIComponent(path)}`);
-  if (!file.startsWith(`${publicDir}${sep}`) || !imageExtensions.has(extname(file).toLowerCase())) return '';
+  const publicPath = decodeURIComponent(path.replace(/^\//, ''));
+  const file = resolve(publicDir, publicPath);
+  if (!file.startsWith(`${publicDir}${sep}`)) return '';
+  const isAudio = /^audio\//.test(publicPath);
+  if (isAudio && extname(file).toLowerCase() !== '.mp3') return '';
+  if (!isAudio && !/^(images|uploads)\//.test(publicPath)) return '';
+  if (!isAudio && !imageExtensions.has(extname(file).toLowerCase())) return '';
   if (!existsSync(file)) {
     missingImages.add(path);
     return '';
   }
 
   // GitHub Pages serves the .jpg extension with the expected MIME type for JFIF files.
-  const name = path.slice(1).replace(/\.jfif$/i, '.jpg');
+  const name = publicPath.replace(/\.jfif$/i, '.jpg');
   if (!writtenAssets.has(name)) {
     const destination = join(staging, decodeURIComponent(name));
     mkdirSync(dirname(destination), { recursive: true });
